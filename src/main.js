@@ -1,24 +1,68 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+import './style.css';
+import { ParticleSystem } from './ParticleSystem.js';
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+// Configuration
+const PHRASES = [
+  "Hola mi ratoncito te amo",
+  "Eres lo mejor que me ha pasado",
+  "Cada momento contigo es magia",
+  "Te quiero mi ratoncito",
+  "Para siempre juntos",
+  "Quieres ser mi san valentin?"
+];
 
-setupCounter(document.querySelector('#counter'))
+// Initialize
+const canvas = document.getElementById('particle-canvas');
+const startBtn = document.getElementById('start-btn');
+const restartBtn = document.getElementById('restart-btn');
+const uiLayer = document.getElementById('ui-layer');
+
+const system = new ParticleSystem(canvas);
+system.render(); // Start loop immediately for Starfield effect
+
+// Interaction
+startBtn.addEventListener('click', () => {
+  startBtn.classList.add('hidden');
+  uiLayer.style.pointerEvents = 'none';
+  startSequence(0);
+});
+
+restartBtn.addEventListener('click', () => {
+  restartBtn.classList.add('hidden');
+  uiLayer.style.pointerEvents = 'none';
+  system.explode(); // Reset particles
+  setTimeout(() => {
+    startSequence(0);
+  }, 500);
+});
+
+function startSequence(index) {
+  if (index < PHRASES.length) {
+    // Show Phrase
+    system.formText(PHRASES[index]);
+
+    // Wait then next
+    setTimeout(() => {
+      // Explode briefly before forming next text handles better visual flow
+      system.explode();
+
+      setTimeout(() => {
+        startSequence(index + 1);
+      }, 1000); // Time traversing/exploding
+
+    }, 4000); // Time reading the phrase
+  } else {
+    // Final Heart
+    showHeart();
+  }
+}
+
+function showHeart() {
+  system.formHeart();
+
+  // Show Restart Button after some time
+  setTimeout(() => {
+    restartBtn.classList.remove('hidden');
+    uiLayer.style.pointerEvents = 'auto'; // Re-enable clicks
+  }, 5000);
+}
