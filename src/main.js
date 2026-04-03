@@ -1,68 +1,105 @@
 import './style.css';
 import { ParticleSystem } from './ParticleSystem.js';
-
-// Configuration
-const PHRASES = [
-  "Hola mi ratoncito te amo",
-  "Eres lo mejor que me ha pasado",
-  "Cada momento contigo es magia",
-  "Te quiero mi ratoncito",
-  "Para siempre juntos",
-  "Quieres ser mi san valentin?"
-];
+import { ThreePlanet } from './ThreePlanet.js';
 
 // Initialize
 const canvas = document.getElementById('particle-canvas');
-const startBtn = document.getElementById('start-btn');
-const restartBtn = document.getElementById('restart-btn');
 const uiLayer = document.getElementById('ui-layer');
+const yesBtn = document.getElementById('yes-btn');
+const noBtn = document.getElementById('no-btn');
+const questionText = document.getElementById('question-text');
+
+// Init Three.js scene first in background
+const threePlanet = new ThreePlanet('three-container');
 
 const system = new ParticleSystem(canvas);
 system.render(); // Start loop immediately for Starfield effect
 
-// Interaction
-startBtn.addEventListener('click', () => {
-  startBtn.classList.add('hidden');
-  uiLayer.style.pointerEvents = 'none';
-  startSequence(0);
-});
+// Logic
+let noClickCount = 0;
+const noMessages = [
+  "¿Estás segura? 🥺",
+  "Piénsalo otra vez 💭",
+  "No puedes decir que no 😳",
+  "Ándale di que sí 🥺",
+  "Me vas a romper el corazón 💔",
+  "Oye, piénsalo bien 😭",
+  "Te lo suplico 🙏",
+  "Última oportunidad... di que sí 🥺💖"
+];
 
-restartBtn.addEventListener('click', () => {
-  restartBtn.classList.add('hidden');
-  uiLayer.style.pointerEvents = 'none';
-  system.explode(); // Reset particles
-  setTimeout(() => {
-    startSequence(0);
-  }, 500);
-});
+let yesSize = 1;
 
-function startSequence(index) {
-  if (index < PHRASES.length) {
-    // Show Phrase
-    system.formText(PHRASES[index]);
+noBtn.addEventListener('mouseover', moveNoBtn);
+noBtn.addEventListener('click', moveNoBtn);
 
-    // Wait then next
-    setTimeout(() => {
-      // Explode briefly before forming next text handles better visual flow
-      system.explode();
+function moveNoBtn() {
+  noClickCount++;
 
-      setTimeout(() => {
-        startSequence(index + 1);
-      }, 1000); // Time traversing/exploding
+  // Move "No" button
+  const maxX = window.innerWidth - noBtn.offsetWidth - 40;
+  const maxY = window.innerHeight - noBtn.offsetHeight - 40;
 
-    }, 4000); // Time reading the phrase
+  const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+  const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+
+  noBtn.style.position = 'fixed';
+  noBtn.style.left = `${randomX}px`;
+  noBtn.style.top = `${randomY}px`;
+
+  // Change text incrementally
+  if (noClickCount <= noMessages.length) {
+    questionText.innerText = noMessages[noClickCount - 1];
   } else {
-    // Final Heart
-    showHeart();
+    questionText.innerText = "¿Por qué sigues intentando? 😭";
+  }
+
+  // Grow "Yes" button
+  yesSize += 0.2;
+  yesBtn.style.transform = `scale(${yesSize})`;
+}
+
+const lovePhrases = [
+  "🔥 Siempre tú",
+  "👑 Mi cielo",
+  "❤️ Mi amor",
+  "✨ Brillas",
+  "🪐 Universo",
+  "💎 Eres todo",
+  "☀️ Mi sol",
+  "🌈 Alegría",
+  "🕊️ Libertad",
+  "🥰 Mi vida",
+  "💖 Te amo"
+];
+
+function showPhrasesSequence(index) {
+  if (index < lovePhrases.length) {
+    system.formText(lovePhrases[index]);
+
+    setTimeout(() => {
+      system.explode();
+      setTimeout(() => {
+        showPhrasesSequence(index + 1);
+      }, 1000);
+    }, 4000); // Wait 4 seconds per phrase
+  } else {
+    // End of phrases, start the world animation
+    system.startWorldAnimation();
   }
 }
 
-function showHeart() {
-  system.formHeart();
-
-  // Show Restart Button after some time
+yesBtn.addEventListener('click', () => {
+  // Hide UI and switch background to dark space
+  document.body.classList.remove('pink-bg');
+  uiLayer.style.opacity = '0';
+  
   setTimeout(() => {
-    restartBtn.classList.remove('hidden');
-    uiLayer.style.pointerEvents = 'auto'; // Re-enable clicks
-  }, 5000);
-}
+    uiLayer.style.display = 'none';
+  }, 1000);
+
+  // Set phrases to 3D and start Animation immediately
+  threePlanet.setPhrases(lovePhrases);
+  threePlanet.show();
+  system.startWorldAnimation();
+});

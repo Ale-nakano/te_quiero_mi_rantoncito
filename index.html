@@ -8,11 +8,15 @@
   <title>Para mi Ratoncito ❤️</title>
 </head>
 
-<body>
+<body class="pink-bg">
+  <div id="three-container"></div>
   <canvas id="particle-canvas"></canvas>
-  <div id="ui-layer">
-    <button id="start-btn" class="glass-btn">INICIAR</button>
-    <button id="restart-btn" class="glass-btn hidden">VER DE NUEVO</button>
+  <div id="ui-layer" class="initial-screen">
+    <h1 id="question-text">¿Quieres ser mi novia? 💖</h1>
+    <div id="buttons-container">
+      <button id="yes-btn" class="glass-btn">Sí 💖</button>
+      <button id="no-btn" class="glass-btn">No 😢</button>
+    </div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

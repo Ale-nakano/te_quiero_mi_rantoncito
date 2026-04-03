@@ -35,7 +35,7 @@ export class Particle {
     this.vy = (Math.random() - 0.5) * 2;
   }
 
-  update(mouse) {
+  update(mouse, isWorldAnimation = false, center = {x: 0, y: 0}) {
     // If we have a target, move towards it
     if (this.targetX !== null && this.targetY !== null) {
       let dx = this.targetX - this.x;

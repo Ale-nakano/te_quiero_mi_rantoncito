@@ -16,13 +16,29 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+  transition: background 1.5s ease, background-color 1.5s ease;
 }
 
-canvas {
+body.pink-bg {
+  background-color: #ffb6c1;
+  background: radial-gradient(circle at center, #ffdce0 0%, #ff9ebd 100%);
+}
+
+#three-container {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1; /* Below particle canvas */
+}
+
+canvas#particle-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2; /* On top to overlay Eres mi mundo text and stars */
+  pointer-events: none; /* VERY IMPORTANT: Let clicks and drag pass through to Three.js controls */
 }
 
 #ui-layer {
@@ -58,4 +74,59 @@ canvas {
   opacity: 0;
   pointer-events: none;
   transform: scale(0.9);
+}
+
+.initial-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  transition: opacity 1s ease;
+}
+
+#question-text {
+  font-size: 3.5rem;
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px rgba(255, 100, 100, 0.5);
+  transition: all 0.5s ease;
+  max-width: 90vw;
+}
+
+body.pink-bg #question-text {
+  color: #d81b60;
+  text-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+body.pink-bg .glass-btn {
+  background: rgba(255, 192, 203, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #d81b60;
+  font-weight: 900;
+}
+
+body.pink-bg .glass-btn:hover {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+#buttons-container {
+  display: flex;
+  gap: 2rem;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+
+#yes-btn {
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+#no-btn {
+  transition: top 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@media (max-width: 600px) {
+  #question-text {
+    font-size: 2.5rem;
+  }
 }

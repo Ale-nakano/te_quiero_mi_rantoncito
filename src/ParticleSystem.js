@@ -20,9 +20,10 @@ export class ParticleSystem {
 
     setupListeners() {
         window.addEventListener('mousemove', (e) => {
-            this.mouse.x = e.x;
-            this.mouse.y = e.y;
+            this.mouse.x = e.clientX;
+            this.mouse.y = e.clientY;
         });
+
         window.addEventListener('resize', () => this.resize());
     }
 
@@ -93,7 +94,11 @@ export class ParticleSystem {
 
         const lineHeight = fontSize * 1.5; // More spacing for cursive font
         const totalHeight = lines.length * lineHeight;
-        let startY = (this.height - totalHeight) / 2 + lineHeight / 2;
+        
+        // Position at the top if it's the title for the planet animation
+        let startY = this.isWorldAnimation 
+            ? Math.max(100, this.height * 0.15) 
+            : (this.height - totalHeight) / 2 + lineHeight / 2;
 
         lines.forEach((line, i) => {
             this.offCtx.fillText(line, this.width / 2, startY + (i * lineHeight));
@@ -177,18 +182,23 @@ export class ParticleSystem {
         this.particles.forEach(p => p.clearTarget());
     }
 
+    startWorldAnimation() {
+        this.isWorldAnimation = true;
+        this.explode();
+        setTimeout(() => {
+            this.formText("Eres mi mundo 🌍✨");
+        }, 1000);
+    }
+
     render() {
         this.ctx.clearRect(0, 0, this.width, this.height);
-
-        // Background Stars (Static or slow moving for depth)
-        // could be added here or just let untargeted particles form the background
+        
+        const center = {x: this.width/2, y: this.height/2};
 
         this.particles.forEach(p => {
-            p.update(this.mouse);
+            p.update(this.mouse, this.isWorldAnimation, center);
             p.draw(this.ctx);
         });
-
-        // Optional: Add heart beat effect during heart phase if needed here globally
 
         requestAnimationFrame(() => this.render());
     }
