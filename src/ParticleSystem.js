@@ -9,6 +9,10 @@ export class ParticleSystem {
         this.height = canvas.height;
         this.mouse = { x: undefined, y: undefined };
         this.pixelRatio = window.devicePixelRatio || 1;
+        this.staticStars = [];
+        this.shootingStars = [];
+        this.lastShootingSpawn = 0;
+        this.isWorldAnimation = false;
 
         // Offscreen canvas for text scanning
         this.offscreenCanvas = document.createElement('canvas');
@@ -45,6 +49,8 @@ export class ParticleSystem {
         this.offscreenCanvas.width = this.width; // No need to supersample scans ideally, optimization
         this.offscreenCanvas.height = this.height;
 
+        this.createStaticStars();
+
         // Re-create particles if needed, or just let them adjust
     }
 
@@ -56,6 +62,76 @@ export class ParticleSystem {
         for (let i = 0; i < particleCount; i++) {
             this.particles.push(new Particle(this.width, this.height));
         }
+    }
+
+    createStaticStars() {
+        const count = Math.min(Math.floor(this.width / 8), 180);
+        this.staticStars = [];
+
+        for (let i = 0; i < count; i++) {
+            this.staticStars.push({
+                x: Math.random() * this.width,
+                y: Math.random() * this.height,
+                size: Math.random() * 1.4 + 0.2,
+                alpha: Math.random() * 0.5 + 0.35
+            });
+        }
+    }
+
+    spawnShootingStar(now) {
+        if (now - this.lastShootingSpawn < 1400 + Math.random() * 2200) {
+            return;
+        }
+
+        this.lastShootingSpawn = now;
+        const startX = Math.random() * this.width * 0.8;
+        const startY = Math.random() * this.height * 0.35;
+        const angle = (Math.PI / 180) * (20 + Math.random() * 25);
+        const speed = 10 + Math.random() * 6;
+
+        this.shootingStars.push({
+            x: startX,
+            y: startY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 0,
+            maxLife: 34 + Math.floor(Math.random() * 22),
+            length: 45 + Math.random() * 50
+        });
+    }
+
+    drawStarBackground() {
+        this.ctx.save();
+
+        for (const star of this.staticStars) {
+            this.ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+            this.ctx.beginPath();
+            this.ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+            this.ctx.fill();
+        }
+
+        const now = performance.now();
+        this.spawnShootingStar(now);
+
+        this.shootingStars = this.shootingStars.filter((star) => {
+            star.x += star.vx;
+            star.y += star.vy;
+            star.life += 1;
+
+            const progress = star.life / star.maxLife;
+            const alpha = Math.max(0, 1 - progress);
+
+            this.ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+            this.ctx.lineWidth = 1.5;
+            this.ctx.beginPath();
+            this.ctx.moveTo(star.x, star.y);
+            this.ctx.lineTo(star.x - star.vx * (star.length / 10), star.y - star.vy * (star.length / 10));
+            this.ctx.stroke();
+
+            return star.life < star.maxLife && star.x < this.width + 100 && star.y < this.height + 100;
+        });
+
+        this.ctx.restore();
     }
 
     // Scan text and assign targets with Wrapping
@@ -192,6 +268,10 @@ export class ParticleSystem {
 
     render() {
         this.ctx.clearRect(0, 0, this.width, this.height);
+
+        if (this.isWorldAnimation) {
+            this.drawStarBackground();
+        }
         
         const center = {x: this.width/2, y: this.height/2};
 
